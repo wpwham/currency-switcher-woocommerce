@@ -255,6 +255,15 @@ class Alg_WC_Currency_Switcher_Settings_Exchange_Rates extends Alg_WC_Currency_S
 				'id'       => 'wpw_currency_switcher_currencyapi_api_key',
 			),
 			array(
+				'title'    => __( 'AllRatesToday API Key', 'currency-switcher-woocommerce' ),
+				'desc'     => sprintf(
+					__( 'AllRatesToday requires an API key.  Get your key at %s', 'currency-switcher-woocommerce' ),
+					'<a target="_blank" href="https://allratestoday.com/register">https://allratestoday.com/register</a>'
+				),
+				'type'     => 'text',
+				'id'       => 'wpw_currency_switcher_allratestoday_api_key',
+			),
+			array(
 				'title'     => __( 'Exchange rates offset', 'currency-switcher-woocommerce' ),
 				'desc'      => __( 'percent', 'currency-switcher-woocommerce' ),
 				'id'        => 'alg_currency_switcher_exchange_rate_offset',
