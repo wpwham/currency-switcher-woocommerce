@@ -23,6 +23,7 @@ if ( ! function_exists( 'alg_wc_cs_get_exchange_rates_servers' ) ) {
 	 */
 	function alg_wc_cs_get_exchange_rates_servers() {
 		return array(
+			'allratestoday'   => __( 'AllRatesToday', 'currency-switcher-woocommerce' ),
 			'boe'             => __( 'Bank of England', 'currency-switcher-woocommerce' ),
 			'coinbase'        => __( 'Coinbase (for Cryptocurrencies)', 'currency-switcher-woocommerce' ),
 			'coinmarketcap'   => __( 'CoinMarketCap (for Cryptocurrencies)', 'currency-switcher-woocommerce' ),
@@ -189,6 +190,9 @@ if ( ! function_exists( 'alg_wc_cs_get_exchange_rate' ) ) {
 			case 'coinbase':
 				$return = alg_wc_cs_get_exchange_rate_coinbase( $currency_from, $currency_to );
 				break;
+			case 'allratestoday':
+				$return = alg_wc_cs_get_exchange_rate_allratestoday( $currency_from, $currency_to );
+				break;
 			case 'currencyapi':
 				$return = alg_wc_cs_get_exchange_rate_currencyapi( $currency_from, $currency_to );
 				break;
@@ -307,6 +311,37 @@ if ( ! function_exists( 'alg_wc_cs_get_exchange_rate_currencyapi' ) ) {
 			)
 		);
 		return ( isset( $response->data->{$currency_to}->value ) ? $response->data->{$currency_to}->value : 0 );
+	}
+}
+
+if ( ! function_exists( 'alg_wc_cs_get_exchange_rate_allratestoday' ) ) {
+	/*
+	 * alg_wc_cs_get_exchange_rate_allratestoday.
+	 *
+	 * @version 2.16.8
+	 * @since   2.16.8
+	 * @link    https://allratestoday.com
+	 */
+	function alg_wc_cs_get_exchange_rate_allratestoday( $currency_from, $currency_to ) {
+		$api_key = get_option( 'wpw_currency_switcher_allratestoday_api_key' );
+		if ( empty( $api_key ) ) {
+			return 0;
+		}
+		$response = alg_wc_cs_get_currency_exchange_rates_url_response(
+			"https://allratestoday.com/api/v1/rates?source=$currency_from&target=$currency_to",
+			array(
+				'Authorization' => 'Bearer ' . $api_key,
+				'Accept'        => 'application/json',
+			)
+		);
+		if ( is_array( $response ) ) {
+			foreach ( $response as $entry ) {
+				if ( isset( $entry->source, $entry->target, $entry->rate ) && $entry->source === $currency_from && $entry->target === $currency_to ) {
+					return $entry->rate;
+				}
+			}
+		}
+		return 0;
 	}
 }
 
